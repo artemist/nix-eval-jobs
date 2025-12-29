@@ -212,8 +212,8 @@ auto registerGCRoot(nix::EvalState &state, const Drv &drv, const MyArgs &args)
         return;
     }
 
-    const nix::Path root =
-        args.gcRootsDir + "/" + std::string(nix::baseNameOf(drv.drvPath));
+    const std::filesystem::path root =
+        args.gcRootsDir / std::string(nix::baseNameOf(drv.drvPath));
 
     if (!nix::pathExists(root)) {
         auto localStore = state.store.dynamic_pointer_cast<nix::LocalFSStore>();
@@ -366,6 +366,11 @@ auto processJobRequest(nix::EvalState &state, LineReader &fromReader,
         const auto *msg = e.what();
         reply["error"] = nix::filterANSIEscapes(msg, true);
         std::cerr << msg << '\n';
+
+	// Older versions crashed on stack overflow, exit for compatibility
+        if (dynamic_cast<const nix::StackOverflowError *>(&e) != nullptr) {
+            exit(1);
+        }
     }
 
     if (tryWriteLine(toParent.get(), reply.dump()) < 0) {

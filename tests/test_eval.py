@@ -521,6 +521,7 @@ def test_recursion_error() -> None:
         expected_errors = [
             "error: BUG: while reading result for attrPath 'packageWithInfiniteRecursion', worker pipe got closed but evaluation worker still running?",
             "possible infinite recursion",
+            "max-call-depth exceeded",
             "error: while reading result for attrPath 'packageWithInfiniteRecursion', evaluation worker got killed by signal 6",
         ]
         assert any(err in res.stderr for err in expected_errors)
